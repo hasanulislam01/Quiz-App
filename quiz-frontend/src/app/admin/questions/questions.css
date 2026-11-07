@@ -7,11 +7,15 @@
 .questions-page {
   padding: 28px;
   min-height: 100%;
+  box-sizing: border-box;
   background: #f5f7fb;
   border-radius: 18px;
 }
 
-/* Page header */
+/* =========================
+   Page Header
+========================= */
+
 .page-header {
   display: flex;
   align-items: center;
@@ -31,6 +35,7 @@
   height: 54px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   border-radius: 16px;
   background: linear-gradient(135deg, #6366f1, #8b5cf6);
   color: white;
@@ -41,7 +46,7 @@
 .page-header h2 {
   margin: 0 0 6px;
   color: #172554;
-  font-size: 27px;
+  font-size: 26px;
   font-weight: 750;
   letter-spacing: -0.7px;
 }
@@ -51,25 +56,40 @@
   margin: 0;
   color: #8490a5;
   font-size: 13px;
+  line-height: 1.6;
 }
 
-/* Add question button */
-.btn-add {
+/* Header Actions */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-add,
+.btn-import {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  padding: 12px 18px;
-  border: none;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
-  color: #fff;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: 10px;
   text-decoration: none;
   font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-add {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff;
   box-shadow: 0 5px 12px #4f46e526;
-  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .btn-add:hover {
@@ -78,24 +98,44 @@
   box-shadow: 0 8px 18px #4f46e540;
 }
 
+.btn-import {
+  border-color: #dfe3f1;
+  background: #fff;
+  color: #4f46e5;
+}
+
+.btn-import:hover {
+  border-color: #a5b4fc;
+  background: #eef2ff;
+  transform: translateY(-2px);
+}
+
 .plus-icon {
   font-size: 21px;
   line-height: 1;
 }
 
-/* Summary card */
+/* =========================
+   Summary Card
+========================= */
+
 .summary-card {
   display: flex;
   align-items: center;
   gap: 16px;
   width: fit-content;
   min-width: 220px;
-  padding: 20px 24px;
+  padding: 19px 23px;
   margin-bottom: 24px;
   border: 1px solid #e9edfa;
-  border-radius: 16px;
+  border-radius: 15px;
   background: #fff;
   box-shadow: 0 4px 18px #17255408;
+  transition: box-shadow 0.2s;
+}
+
+.summary-card:hover {
+  box-shadow: 0 7px 22px #17255412;
 }
 
 .summary-icon {
@@ -103,6 +143,7 @@
   height: 48px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   border-radius: 13px;
   background: #eef2ff;
   font-size: 23px;
@@ -121,20 +162,23 @@
   font-weight: 750;
 }
 
-/* Main table card */
+/* =========================
+   Main Questions Card
+========================= */
+
 .questions-card {
   overflow: hidden;
   border: 1px solid #e9edf5;
-  border-radius: 18px;
+  border-radius: 17px;
   background: #fff;
   box-shadow: 0 6px 24px #17255408;
 }
 
 .card-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
+  gap: 25px;
   padding: 24px;
   border-bottom: 1px solid #edf0f6;
 }
@@ -146,12 +190,23 @@
   font-weight: 750;
 }
 
-/* Category filter */
+/* =========================
+   Filters
+========================= */
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+
 .filter-box {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  min-width: 210px;
+  min-width: 175px;
 }
 
 .filter-box label {
@@ -160,24 +215,94 @@
   font-weight: 650;
 }
 
-.filter-box select {
+.filter-box select,
+.filter-box input {
   width: 100%;
-  padding: 11px 36px 11px 13px;
+  height: 41px;
+  box-sizing: border-box;
+  padding: 0 12px;
   border: 1px solid #dfe5f0;
-  border-radius: 10px;
+  border-radius: 9px;
   outline: none;
   background: #fff;
   color: #334155;
-  font-size: 13px;
+  font-family: inherit;
+  font-size: 12px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.filter-box select:focus {
+.filter-box select {
+  cursor: pointer;
+}
+
+.filter-box input::placeholder {
+  color: #a0aabd;
+}
+
+.filter-box select:focus,
+.filter-box input:focus {
   border-color: #818cf8;
   box-shadow: 0 0 0 3px #6366f11a;
 }
 
-/* Table */
+/* Search */
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-row input {
+  min-width: 150px;
+}
+
+.page-btn {
+  min-height: 39px;
+  padding: 0 13px;
+  border: 1px solid #dfe5f0;
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.page-btn:hover:not(:disabled) {
+  border-color: #a5b4fc;
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================
+   Error Message
+========================= */
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 24px;
+  padding: 13px 15px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+/* =========================
+   Questions Table
+========================= */
+
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
@@ -186,16 +311,16 @@
 .questions-table {
   width: 100%;
   min-width: 760px;
+  margin: 0;
   border-collapse: separate;
   border-spacing: 0;
-  margin: 0;
 }
 
 .questions-table thead th {
   padding: 15px 20px;
+  border-bottom: 1px solid #edf0f6;
   background: #f8faff;
   color: #8490a5;
-  border-bottom: 1px solid #edf0f6;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.8px;
@@ -204,7 +329,7 @@
 }
 
 .questions-table tbody td {
-  padding: 18px 20px;
+  padding: 17px 20px;
   border-bottom: 1px solid #f0f2f7;
   color: #475569;
   font-size: 13px;
@@ -223,7 +348,8 @@
   background: #f8faff;
 }
 
-/* Question text */
+/* Question Text */
+
 .question-cell {
   display: flex;
   align-items: center;
@@ -232,11 +358,11 @@
 }
 
 .question-number {
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
   border-radius: 10px;
   background: #eef2ff;
   color: #4f46e5;
@@ -252,7 +378,8 @@
   overflow-wrap: anywhere;
 }
 
-/* Badges */
+/* Category Badge */
+
 .category-badge {
   display: inline-block;
   padding: 6px 11px;
@@ -262,6 +389,8 @@
   font-size: 11px;
   font-weight: 650;
 }
+
+/* Correct Answer Badge */
 
 .answer-badge {
   display: inline-flex;
@@ -277,8 +406,7 @@
   overflow-wrap: anywhere;
 }
 
-.answer-dot,
-.status-dot {
+.answer-dot {
   width: 7px;
   height: 7px;
   flex-shrink: 0;
@@ -286,7 +414,10 @@
   background: #10b981;
 }
 
-/* Action buttons */
+/* =========================
+   Action Buttons
+========================= */
+
 .actions-heading {
   text-align: center !important;
 }
@@ -311,7 +442,7 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 
 .edit-btn {
@@ -323,6 +454,7 @@
 .edit-btn:hover {
   border-color: #93c5fd;
   background: #dbeafe;
+  transform: translateY(-1px);
 }
 
 .delete-btn {
@@ -334,23 +466,13 @@
 .delete-btn:hover {
   border-color: #fda4af;
   background: #ffe4e6;
+  transform: translateY(-1px);
 }
 
-/* Error message */
-.error-message {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 16px 24px;
-  padding: 13px 15px;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-  background: #fef2f2;
-  color: #b91c1c;
-  font-size: 13px;
-}
+/* =========================
+   Empty State
+========================= */
 
-/* Empty state */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -360,10 +482,10 @@
 }
 
 .empty-icon {
-  display: grid;
-  place-items: center;
   width: 65px;
   height: 65px;
+  display: grid;
+  place-items: center;
   margin-bottom: 16px;
   border-radius: 20px;
   background: #eef2ff;
@@ -380,9 +502,13 @@
   margin: 0 0 20px;
   color: #8490a5;
   font-size: 13px;
+  line-height: 1.6;
 }
 
-/* Footer */
+/* =========================
+   Table Footer
+========================= */
+
 .table-footer {
   display: flex;
   align-items: center;
@@ -399,13 +525,42 @@
   color: #334155;
 }
 
-.status-indicator {
-  display: inline-flex;
+/* Pagination */
+
+.pagination {
+  display: flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  gap: 12px;
 }
 
-/* Responsive layout */
+.pagination span {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* =========================
+   Responsive Design
+========================= */
+
+@media (max-width: 1100px) {
+  .card-header {
+    flex-direction: column;
+  }
+
+  .filters {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .filter-box {
+    flex: 1;
+    min-width: 150px;
+  }
+}
+
 @media (max-width: 768px) {
   .questions-page {
     padding: 16px;
@@ -420,14 +575,42 @@
     font-size: 23px;
   }
 
+  .header-actions {
+    width: 100%;
+  }
+
+  .header-actions .btn-add,
+  .header-actions .btn-import {
+    flex: 1;
+  }
+
   .card-header {
-    align-items: stretch;
-    flex-direction: column;
+    gap: 18px;
     padding: 18px;
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
   }
 
   .filter-box {
     min-width: 0;
+  }
+
+  .filter-box:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .search-row input {
+    min-width: 0;
+  }
+
+  .summary-card {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
   .table-footer {
@@ -436,8 +619,75 @@
     padding: 15px 18px;
   }
 
-  .summary-card {
+  .pagination {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .questions-page {
+    padding: 12px;
+  }
+
+  .header-content {
+    gap: 11px;
+  }
+
+  .header-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    font-size: 21px;
+  }
+
+  .page-header h2 {
+    font-size: 20px;
+  }
+
+  .page-header p {
+    font-size: 12px;
+  }
+
+  .header-actions {
+    flex-direction: column;
+  }
+
+  .header-actions .btn-add,
+  .header-actions .btn-import {
     width: 100%;
     box-sizing: border-box;
+  }
+
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-box:nth-child(2) {
+    grid-column: auto;
+  }
+
+  .search-row {
+    flex-wrap: wrap;
+  }
+
+  .search-row input {
+    flex: 1 1 100%;
+  }
+
+  .search-row .page-btn {
+    flex: 1;
+  }
+
+  .pagination {
+    gap: 7px;
+  }
+
+  .pagination .page-btn {
+    padding: 0 10px;
+  }
+
+  .error-message {
+    margin: 14px;
   }
 }

@@ -1,54 +1,16 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { QuizService } from '../core/quiz.service';
-import { AttemptDetail } from '../core/models';
+import { QuizService } from '../../core/quiz.service';
+import { AttemptDetail } from '../../core/models';
 
 @Component({
   selector: 'app-quiz',
-  template: `
-    @if (error()) { <p class="error">{{ error() }}</p> }
-    @if (attempt(); as a) {
-      <div class="card">
-        <div class="row" style="margin-top:0">
-          <h2 style="margin:0">{{ a.categoryName }}</h2>
-          <span class="spacer"></span>
-          <span class="timer" [class.warn]="remaining() < 60">{{ display() }}</span>
-        </div>
-        <p class="muted">Question {{ index() + 1 }} of {{ questions().length }} - answered {{ answeredCount() }}</p>
-        <div class="pills">
-          @for (q of questions(); track q.id; let i = $index) {
-            <button class="pill" [class.done]="answers()[q.id]" [class.active]="i === index()"
-                    (click)="index.set(i)">{{ i + 1 }}</button>
-          }
-        </div>
-      </div>
-
-      @if (current(); as q) {
-        <div class="card">
-          <h3>{{ index() + 1 }}. {{ q.text }}</h3>
-          @for (o of q.options; track o.id) {
-            <label class="choice" [class.selected]="answers()[q.id] === o.id">
-              <input type="radio" [name]="'q' + q.id" [checked]="answers()[q.id] === o.id"
-                     (change)="select(q.id, o.id)">
-              {{ o.text }}
-            </label>
-          }
-          <div class="row">
-            <button class="btn secondary" (click)="index.set(index() - 1)" [disabled]="index() === 0">Previous</button>
-            @if (index() < questions().length - 1) {
-              <button class="btn" (click)="index.set(index() + 1)">Next</button>
-            }
-            <span class="spacer"></span>
-            <button class="btn success" (click)="submit(false)" [disabled]="submitting()">
-              {{ submitting() ? 'Submitting...' : 'Submit exam' }}
-            </button>
-          </div>
-        </div>
-      }
-    }
-  `
+  imports: [FormsModule],
+  templateUrl: './quiz.html',
+  styleUrl: './quiz.css',
 })
-export class QuizComponent implements OnDestroy {
+export class Quiz {
   private api = inject(QuizService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -57,15 +19,24 @@ export class QuizComponent implements OnDestroy {
   private storageKey = `quiz-answers-${this.id}`;
   private timer?: ReturnType<typeof setInterval>;
 
+  showSubmitDialog = signal(false);
+
+  
+
   attempt = signal<AttemptDetail | null>(null);
-  index = signal(0);
+  page = signal(0);
+  pageSize = signal(Number(localStorage.getItem('quiz-page-size')) === 10 ? 10 : 5);
   answers = signal<Record<number, number>>({});
   remaining = signal(0);
   submitting = signal(false);
   error = signal('');
 
   questions = computed(() => this.attempt()?.questions ?? []);
-  current = computed(() => this.questions()[this.index()] ?? null);
+  totalPages = computed(() => Math.max(1, Math.ceil(this.questions().length / this.pageSize())));
+  pageQuestions = computed(() => {
+    const start = this.page() * this.pageSize();
+    return this.questions().slice(start, start + this.pageSize());
+  });
   answeredCount = computed(() => Object.keys(this.answers()).length);
   display = computed(() => {
     const s = this.remaining();
@@ -93,6 +64,31 @@ export class QuizComponent implements OnDestroy {
     this.answers.update(a => ({ ...a, [questionId]: optionId }));
     sessionStorage.setItem(this.storageKey, JSON.stringify(this.answers()));   // survives a page refresh
   }
+
+  // ----- paging -----
+
+  setPageSize(size: number) {
+    const firstIndex = this.page() * this.pageSize();   // keep the same question in view
+    this.pageSize.set(Number(size));
+    this.page.set(Math.floor(firstIndex / this.pageSize()));
+    localStorage.setItem('quiz-page-size', String(this.pageSize()));
+  }
+
+  goPage(p: number) {
+    if (p < 0 || p >= this.totalPages()) return;
+    this.page.set(p);
+    window.scrollTo({ top: 0 });
+  }
+
+  goToQuestion(index: number) {
+    this.goPage(Math.floor(index / this.pageSize()));
+  }
+
+  isOnPage(index: number) {
+    return Math.floor(index / this.pageSize()) === this.page();
+  }
+
+  // ----- submit and timer -----
 
   submit(auto: boolean) {
     if (this.submitting()) return;
@@ -123,7 +119,6 @@ export class QuizComponent implements OnDestroy {
     } catch { /* ignore */ }
   }
 
-  // The server sends the remaining seconds, so a wrong clock on the user's computer does not matter.
   private startTimer(seconds: number) {
     const endAt = Date.now() + seconds * 1000;
     const tick = () => {
@@ -131,7 +126,7 @@ export class QuizComponent implements OnDestroy {
       this.remaining.set(left);
       if (left === 0) {
         this.stopTimer();
-        this.submit(true);   // time is up: submit automatically
+        this.submit(true);
       }
     };
     tick();
@@ -148,4 +143,17 @@ export class QuizComponent implements OnDestroy {
   ngOnDestroy() {
     this.stopTimer();
   }
+
+  openSubmitDialog() {
+  this.showSubmitDialog.set(true);
+}
+
+closeSubmitDialog() {
+  this.showSubmitDialog.set(false);
+}
+
+confirmSubmit() {
+  this.showSubmitDialog.set(false);
+  this.submit(false);
+}
 }

@@ -1,0 +1,24 @@
+<h2>Contact messages</h2>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    @for (m of items(); track m.id) {
+      <div class="card" [style.opacity]="m.handled ? 0.65 : 1">
+        <div class="row" style="margin-top:0">
+          <strong>{{ m.subject }}</strong>
+          @if (!m.handled) { <span class="tag" style="margin-left:0">New</span> }
+          <span class="spacer"></span>
+          <span class="muted">{{ m.createdAt | date: 'medium' }}</span>
+        </div>
+        <p class="muted" style="margin:4px 0">
+          From {{ m.name }} (<a [href]="'mailto:' + m.email">{{ m.email }}</a>)
+        </p>
+        <p style="white-space:pre-wrap">{{ m.message }}</p>
+        <div class="row">
+          @if (!m.handled) {
+            <button class="btn small secondary" (click)="markRead(m)">Mark as read</button>
+          }
+          <button class="btn small danger" (click)="remove(m)">Delete</button>
+        </div>
+      </div>
+    } @empty {
+      <p class="muted">No messages yet.</p>
+    }

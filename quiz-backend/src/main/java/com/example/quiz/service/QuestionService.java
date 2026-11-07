@@ -108,4 +108,14 @@ public class QuestionService {
                 result.getContent().stream().map(this::toResponse).toList(),
                 result.getNumber(), result.getTotalPages(), result.getTotalElements());
     }
+
+    @Transactional(readOnly = true)
+    public PracticePage adminPage(Long categoryId, String q, int page, int size) {
+        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100),
+                Sort.by(Sort.Direction.DESC, "id"));                 // newest first
+        Page<Question> result = questionRepo.search(categoryId, q == null ? "" : q.trim(), pageable);
+        return new PracticePage(
+                result.getContent().stream().map(this::toResponse).toList(),
+                result.getNumber(), result.getTotalPages(), result.getTotalElements());
+    }
 }

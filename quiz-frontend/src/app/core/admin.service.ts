@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { API_URL } from './api';
 import {
-  AdminUser, AttemptSummary, Category, Dashboard, ExamSettings, QuestionDto
+  AdminUser, AttemptSummary, Category, Dashboard, ExamSettings, QuestionDto, FeedbackItem, ContactItem, PracticePage, ImportResult
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -23,11 +23,11 @@ export class AdminService {
   deleteCategory(id: number) { return this.http.delete<void>(`${this.base}/categories/${id}`); }
 
   // questions
-  questions(categoryId?: number | null) {
-    let params = new HttpParams();
-    if (categoryId) params = params.set('categoryId', categoryId);
-    return this.http.get<QuestionDto[]>(`${this.base}/questions`, { params });
-  }
+  // questions(categoryId?: number | null) {
+  //   let params = new HttpParams();
+  //   if (categoryId) params = params.set('categoryId', categoryId);
+  //   return this.http.get<QuestionDto[]>(`${this.base}/questions`, { params });
+  // }
   question(id: number) { return this.http.get<QuestionDto>(`${this.base}/questions/${id}`); }
   createQuestion(body: QuestionDto) { return this.http.post<QuestionDto>(`${this.base}/questions`, body); }
   updateQuestion(id: number, body: QuestionDto) {
@@ -45,4 +45,23 @@ export class AdminService {
     if (userId) params = params.set('userId', userId);
     return this.http.get<AttemptSummary[]>(`${this.base}/attempts`, { params });
   }
+  feedback() { return this.http.get<FeedbackItem[]>(`${this.base}/feedback`); }
+  deleteFeedback(id: number) { return this.http.delete<void>(`${this.base}/feedback/${id}`); }
+
+  contactMessages() { return this.http.get<ContactItem[]>(`${this.base}/contact`); }
+  markContactRead(id: number) { return this.http.put<ContactItem>(`${this.base}/contact/${id}/read`, {}); }
+  deleteContact(id: number) { return this.http.delete<void>(`${this.base}/contact/${id}`); }
+
+  questions(categoryId: number | null, q: string, page: number, size: number) {
+  let params = new HttpParams().set('q', q).set('page', page).set('size', size);
+  if (categoryId) params = params.set('categoryId', categoryId);
+  return this.http.get<PracticePage>(`${this.base}/questions`, { params });
+}
+
+importQuestions(file: File, dryRun: boolean) {
+  const form = new FormData();
+  form.append('file', file);
+  return this.http.post<ImportResult>(`${this.base}/questions/import`, form,
+    { params: new HttpParams().set('dryRun', dryRun) });
+}
 }

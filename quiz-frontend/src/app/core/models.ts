@@ -47,3 +47,20 @@ export interface PracticePage {
 export interface UserProfile {
   id: number; name: string; email: string; role: Role; attemptsTaken: number;
 }
+
+export interface FeedbackItem {
+  id: number; userName: string; userEmail: string; rating: number; message: string; createdAt: string;
+}
+export interface ContactItem {
+  id: number; name: string; email: string; subject: string; message: string;
+  createdAt: string; handled: boolean;
+}
+
+export interface FeedbackPublicResponse {
+  userName: string; rating: number; message: string; createdAt: string;
+}
+
+export interface ImportError { row: number; message: string; }
+export interface ImportResult {
+  total: number; imported: number; duplicates: number; errors: ImportError[]; dryRun: boolean;
+}

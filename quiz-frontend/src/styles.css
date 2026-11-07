@@ -109,3 +109,7 @@ app-root {
   width: 100%;
   box-sizing: border-box;
 }
+
+/* .stars { display:flex; gap:4px; }
+.star { font-size:1.8rem; background:none; border:0; cursor:pointer; color:#d1d5db; padding:0 2px; }
+.star.on { color:#f59e0b; } */

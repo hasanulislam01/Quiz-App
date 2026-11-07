@@ -193,6 +193,67 @@
     </div>
   </section>
 
+  
+<!-- User Feedback / Testimonials -->
+<section class="content-section testimonials-section">
+  <div class="section-heading">
+    <span class="section-kicker">REAL EXPERIENCES</span>
+    <h2>What our users <span>say about us.</span></h2>
+    <p>
+      Discover how learners are using Job Preparation Helper
+      to improve their skills and prepare for new opportunities.
+    </p>
+  </div>
+
+  @if (items().length > 0) {
+    <div class="testimonial-grid">
+      @for (item of items(); track item.createdAt) {
+        <article class="testimonial-card">
+
+          <div class="testimonial-top">
+            <div class="quote-icon">“</div>
+
+            <div class="testimonial-rating" aria-label="User rating">
+              @for (n of [1, 2, 3, 4, 5]; track n) {
+                <span [class.active]="n <= item.rating">★</span>
+              }
+            </div>
+          </div>
+
+          <p class="testimonial-message">
+            {{ item.message }}
+          </p>
+
+          <div class="testimonial-divider"></div>
+
+          <div class="testimonial-user">
+            <div class="user-avatar">
+              {{ item.userName.charAt(0).toUpperCase() }}
+            </div>
+
+            <div class="user-info">
+              <strong>{{ item.userName }}</strong>
+              <span>{{ item.createdAt | date:'dd MMM yyyy' }}</span>
+            </div>
+
+            <div class="verified-mark" title="User feedback">
+              ✓
+            </div>
+          </div>
+
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="no-feedback">
+      <div class="no-feedback-icon">✦</div>
+      <h3>Be the first to share your experience!</h3>
+      <p>Your feedback can inspire others on their preparation journey.</p>
+    </div>
+  }
+</section>
+
+
   <!-- Final call to action -->
   @if (!auth.isLoggedIn()) {
     <section class="final-cta">

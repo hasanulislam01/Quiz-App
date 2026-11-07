@@ -1,0 +1,65 @@
+<div class="row" style="margin-top:0">
+      <h2 style="margin:0">Import questions</h2>
+      <span class="spacer"></span>
+      <a class="btn secondary" routerLink="/admin/questions">Back to questions</a>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">File format</h3>
+      <p class="muted">Upload a .csv or .xlsx file (first sheet) with these columns, in this order:</p>
+      <table>
+        <thead>
+          <tr><th>category</th><th>question</th><th>option A</th><th>option B</th><th>option C</th><th>option D</th><th>correct</th></tr>
+        </thead>
+      </table>
+      <ul class="muted">
+        <li>The category must already exist. The name is not case sensitive.</li>
+        <li>A question needs at least 2 options. Options C and D can be empty.</li>
+        <li>The correct column is A, B, C or D (or 1 to 4).</li>
+        <li>The header row is optional. A file can have up to 2000 questions.</li>
+        <li>Questions that already exist in the same category are skipped.</li>
+        <li>In Excel, save CSV files as "CSV UTF-8" so special characters stay correct.</li>
+      </ul>
+      <button class="btn small secondary" (click)="downloadTemplate()">Download CSV template</button>
+    </div>
+
+    <div class="card">
+      <input type="file" accept=".csv,.xlsx" (change)="onFile($event)">
+      <div class="row">
+        <button class="btn secondary" [disabled]="!file() || loading()" (click)="run(true)">Check file</button>
+        @if (result(); as r) {
+          @if (r.dryRun) {
+            <button class="btn success" [disabled]="r.imported === 0 || loading()" (click)="run(false)">
+              Import {{ r.imported }} questions
+            </button>
+          }
+        }
+      </div>
+      @if (error()) { <p class="error">{{ error() }}</p> }
+    </div>
+
+    @if (result(); as r) {
+      <div class="card">
+        <h3 style="margin-top:0">{{ r.dryRun ? 'Check result (nothing saved yet)' : 'Import complete' }}</h3>
+        <p>
+          {{ r.total }} rows read:
+          <strong>{{ r.imported }}</strong> {{ r.dryRun ? 'ready to import' : 'imported' }},
+          <strong>{{ r.duplicates }}</strong> duplicates skipped,
+          <strong [class.error]="r.errors.length > 0">{{ r.errors.length }}</strong> with problems.
+        </p>
+        @if (r.errors.length > 0) {
+          <table>
+            <thead><tr><th>Row</th><th>Problem</th></tr></thead>
+            <tbody>
+              @for (e of r.errors; track e.row) {
+                <tr><td>{{ e.row }}</td><td>{{ e.message }}</td></tr>
+              }
+            </tbody>
+          </table>
+          <p class="muted">Rows with problems are skipped. Fix them in your file and upload again. Questions already imported are skipped as duplicates.</p>
+        }
+        @if (!r.dryRun) {
+          <a class="btn" routerLink="/admin/questions">View questions</a>
+        }
+      </div>
+    }

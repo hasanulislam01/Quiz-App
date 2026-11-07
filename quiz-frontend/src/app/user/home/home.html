@@ -1,0 +1,182 @@
+<main class="quiz-home">
+
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-content">
+          <span class="eyebrow">
+            <span class="live-dot"></span>
+            YOUR LEARNING JOURNEY STARTS HERE
+          </span>
+
+          <h1>
+            Challenge your mind.<br />
+            <span>Discover your potential.</span>
+          </h1>
+
+          <p class="hero-description">
+            Test your knowledge, sharpen your skills, and track your
+            progress with interactive exams designed for you.
+          </p>
+
+          @if (settings(); as s) {
+            <div class="exam-info">
+              <div class="info-item">
+                <div class="info-icon purple">?</div>
+                <div>
+                  <strong>{{ s.questionCount }}</strong>
+                  <small>Questions per exam</small>
+                </div>
+              </div>
+
+              <div class="info-divider"></div>
+
+              <div class="info-item">
+                <div class="info-icon orange">◷</div>
+                <div>
+                  <strong>{{ s.durationMinutes }} min</strong>
+                  <small>Time limit</small>
+                </div>
+              </div>
+            </div>
+          }
+
+          <a class="hero-link" href="#categories">
+            Explore Exams <span>↓</span>
+          </a>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+
+          <div class="floating-card floating-top">
+            <span class="floating-icon">✦</span>
+            <div>
+              <strong>Keep learning</strong>
+              <small>One exam at a time</small>
+            </div>
+          </div>
+
+          <div class="brain-circle">
+            <div class="brain-glow"></div>
+            <svg viewBox="0 0 200 200" fill="none">
+              <path
+                d="M100 43
+                   C87 26 62 35 62 55
+                   C43 53 32 73 42 89
+                   C26 102 34 125 49 131
+                   C45 150 65 166 83 155
+                   L100 145
+                   M100 43
+                   C113 26 138 35 138 55
+                   C157 53 168 73 158 89
+                   C174 102 166 125 151 131
+                   C155 150 135 166 117 155
+                   L100 145
+                   M100 43 L100 145
+                   M62 76 C81 76 83 94 100 94
+                   M138 76 C119 76 117 94 100 94
+                   M49 113 C69 105 82 120 83 141
+                   M151 113 C131 105 118 120 117 141"
+                stroke="currentColor"
+                stroke-width="5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="100" cy="94" r="7" fill="#A78BFA" />
+            </svg>
+          </div>
+
+          <div class="floating-card floating-bottom">
+            <span class="trophy">🏆</span>
+            <div>
+              <strong>Ready to shine?</strong>
+              <small>Your next challenge awaits</small>
+            </div>
+          </div>
+
+          <span class="sparkle sparkle-one">✦</span>
+          <span class="sparkle sparkle-two">✧</span>
+          <span class="sparkle sparkle-three">✦</span>
+        </div>
+      </section>
+
+      <!-- Category Section -->
+      <section class="categories-section" id="categories">
+        <div class="section-heading">
+          <div>
+            <span class="section-label">PICK YOUR CHALLENGE</span>
+            <h2>Explore exam categories</h2>
+            <p>Choose a subject and see what you know.</p>
+          </div>
+
+          <div class="category-count">
+            <span>{{ categories().length }}</span>
+            {{ categories().length === 1 ? 'category' : 'categories' }}
+          </div>
+        </div>
+
+        @if (error()) {
+          <div class="error-message">
+            <span>!</span>
+            {{ error() }}
+          </div>
+        }
+
+        @if (categories().length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <h3>Getting your exams ready</h3>
+            <p>Available categories will appear here.</p>
+          </div>
+        } @else {
+          <div class="category-grid">
+            @for (c of categories(); track c.id; let i = $index) {
+              <article class="category-card" [class]="'category-card theme-' + (i % 6)">
+                <div class="card-top">
+                  <div class="category-icon">
+                    @switch (i % 6) {
+                      @case (0) { <span>🧠</span> }
+                      @case (1) { <span>💻</span> }
+                      @case (2) { <span>🔬</span> }
+                      @case (3) { <span>📐</span> }
+                      @case (4) { <span>🌍</span> }
+                      @case (5) { <span>📚</span> }
+                    }
+                  </div>
+
+                  <span class="card-arrow">↗</span>
+                </div>
+
+                <h3>{{ c.name }}</h3>
+                <p class="category-description">{{ c.description }}</p>
+
+                <div class="card-meta">
+                  <span>▤ {{ c.questionCount }} questions available</span>
+                </div>
+
+                <button
+                  class="start-button"
+                  (click)="start(c)"
+                  [disabled]="starting() !== null"
+                >
+                  <span>
+                    {{ starting() === c.id ? 'Starting exam...' : 'Start Exam' }}
+                  </span>
+                  @if (starting() !== c.id) {
+                    <span class="button-arrow">→</span>
+                  } @else {
+                    <span class="button-spinner"></span>
+                  }
+                </button>
+              </article>
+            }
+          </div>
+        }
+
+        <div class="bottom-note">
+          <span class="note-check">✓</span>
+          <span>Every attempt is an opportunity to learn something new.</span>
+        </div>
+      </section>
+    </main>

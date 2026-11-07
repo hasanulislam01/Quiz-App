@@ -1,0 +1,238 @@
+
+@if (error()) {
+  <div class="error-message">
+    <span>⚠</span> {{ error() }}
+  </div>
+}
+
+@if (attempt(); as a) {
+  <div class="exam-container">
+
+    <!-- Exam Header -->
+    <div class="exam-header">
+      <div class="exam-title">
+        <span class="exam-icon">📝</span>
+        <div>
+          <h2>{{ a.categoryName }}</h2>
+          <p>Online Examination</p>
+        </div>
+      </div>
+
+      <div class="timer-box" [class.warn]="remaining() < 60">
+        <span class="timer-icon">◷</span>
+        <div>
+          <small>Time Remaining</small>
+          <strong>{{ display() }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="progress-card">
+      <div class="progress-info">
+        <div>
+          <span class="section-label">Your Progress</span>
+          <h3>{{ answeredCount() }} <small>/ {{ questions().length }} Answered</small></h3>
+        </div>
+
+        <div class="progress-percentage">
+          {{ questions().length ? (answeredCount() / questions().length * 100).toFixed(0) : 0 }}%
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill"
+          [style.width.%]="questions().length ? answeredCount() / questions().length * 100 : 0">
+        </div>
+      </div>
+
+      <div class="question-settings">
+        <span>Question Navigation</span>
+
+        <label>
+          Questions per page
+          <select name="pageSize" [ngModel]="pageSize()"
+            (ngModelChange)="setPageSize($event)">
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="pills">
+        @for (q of questions(); track q.id; let i = $index) {
+          <button
+            type="button"
+            class="pill"
+            [class.done]="answers()[q.id]"
+            [class.active]="isOnPage(i)"
+            (click)="goToQuestion(i)">
+            {{ i + 1 }}
+          </button>
+        }
+      </div>
+
+      <div class="legend">
+        <span><i class="legend-dot answered"></i> Answered</span>
+        <span><i class="legend-dot unanswered"></i> Not answered</span>
+        <span><i class="legend-dot current"></i> Current page</span>
+      </div>
+    </div>
+
+    <!-- Questions -->
+    <div class="questions-heading">
+      <div>
+        <span class="section-label">EXAM QUESTIONS</span>
+        <h2>Answer the following questions</h2>
+      </div>
+      <span class="question-count">
+        {{ page() + 1 }} / {{ totalPages() }} Pages
+      </span>
+    </div>
+
+    @for (q of pageQuestions(); track q.id; let i = $index) {
+      <div class="question-card">
+        <div class="question-top">
+          <span class="question-number">
+            Question {{ page() * pageSize() + i + 1 }}
+          </span>
+
+          @if (answers()[q.id]) {
+            <span class="answered-badge">✓ Answered</span>
+          } @else {
+            <span class="pending-badge">Not answered</span>
+          }
+        </div>
+
+        <h3>{{ page() * pageSize() + i + 1 }}. {{ q.text }}</h3>
+
+        <div class="options-list">
+          @for (o of q.options; track o.id; let j = $index) {
+            <label class="choice"
+              [class.selected]="answers()[q.id] === o.id">
+
+              <span class="option-letter">
+                {{ ['A', 'B', 'C', 'D'][j] }}
+              </span>
+
+              <span class="option-text">{{ o.text }}</span>
+
+              <input
+                type="radio"
+                [name]="'q' + q.id"
+                [checked]="answers()[q.id] === o.id"
+                (change)="select(q.id, o.id)">
+            </label>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Bottom Navigation -->
+    <div class="exam-footer">
+      <button class="nav-btn previous-btn"
+        (click)="goPage(page() - 1)"
+        [disabled]="page() === 0">
+        ← Previous
+      </button>
+
+      <span class="page-indicator">
+        Page <strong>{{ page() + 1 }}</strong> of {{ totalPages() }}
+      </span>
+
+      @if (page() < totalPages() - 1) {
+        <button class="nav-btn next-btn"
+          (click)="goPage(page() + 1)">
+          Next →
+        </button>
+      }
+
+      <span class="footer-spacer"></span>
+
+      <button class="submit-btn"
+        (click)="submit(false)"
+        [disabled]="submitting()">
+        {{ submitting() ? 'Submitting...' : '✓ Submit Exam' }}
+      </button>
+
+        <button class="submit-btn" (click)="openSubmitDialog()" [disabled]="submitting()">
+            ✓ Submit Exam
+        </button>
+    </div>
+
+
+    
+@if (showSubmitDialog()) {
+  <div class="dialog-overlay" (click)="closeSubmitDialog()">
+
+    <div class="submit-dialog" (click)="$event.stopPropagation()">
+
+      <div class="dialog-icon">
+        <span>📋</span>
+      </div>
+
+      <h2>Submit Your Exam?</h2>
+
+      <p class="dialog-description">
+        Please review your exam progress before submitting.
+      </p>
+
+      <div class="submission-summary">
+
+        <div class="summary-item">
+          <span>Total Questions</span>
+          <strong>{{ questions().length }}</strong>
+        </div>
+
+        <div class="summary-item answered-summary">
+          <span>Answered</span>
+          <strong>{{ answeredCount() }}</strong>
+        </div>
+
+        <div class="summary-item unanswered-summary">
+          <span>Unanswered</span>
+          <strong>{{ questions().length - answeredCount() }}</strong>
+        </div>
+
+      </div>
+
+      @if (answeredCount() < questions().length) {
+        <div class="incomplete-warning">
+          <span>⚠</span>
+          <p>
+            You still have
+            <strong>{{ questions().length - answeredCount() }}</strong>
+            unanswered questions. Are you sure you want to submit?
+          </p>
+        </div>
+      } @else {
+        <div class="complete-message">
+          ✓ Great! You have answered all questions.
+        </div>
+      }
+
+      <div class="dialog-notice">
+        Once submitted, you cannot continue this examination.
+      </div>
+
+      <div class="dialog-actions">
+        <button class="cancel-btn"
+          (click)="closeSubmitDialog()">
+          Continue Exam
+        </button>
+
+        <button class="confirm-btn"
+          (click)="confirmSubmit()"
+          [disabled]="submitting()">
+          {{ submitting() ? 'Submitting...' : 'Confirm Submission' }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+  </div>
+
+  
+}

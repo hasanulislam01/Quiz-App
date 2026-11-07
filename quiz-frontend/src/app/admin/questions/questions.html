@@ -1,4 +1,3 @@
-
 <div class="questions-page">
 
   <!-- Page Header -->
@@ -11,10 +10,14 @@
       </div>
     </div>
 
-    <a class="btn-add" routerLink="/admin/questions/new">
-      <span class="plus-icon">+</span>
-      Add Question
-    </a>
+    <!-- CHANGED: Import button added next to Add -->
+    <div class="header-actions">
+      <a class="btn-import" routerLink="/admin/questions/import">Import from file</a>
+      <a class="btn-add" routerLink="/admin/questions/new">
+        <span class="plus-icon">+</span>
+        Add Question
+      </a>
+    </div>
   </div>
 
   <!-- Questions Summary -->
@@ -22,7 +25,8 @@
     <div class="summary-icon">📝</div>
     <div>
       <span class="summary-label">Total Questions</span>
-      <h3>{{ questions().length }}</h3>
+      <!-- CHANGED: total comes from the server, not just the current page -->
+      <h3>{{ total() }}</h3>
     </div>
   </div>
 
@@ -35,19 +39,38 @@
         <p>View, edit, or delete your questions.</p>
       </div>
 
-      <div class="filter-box">
-        <label for="categoryFilter">Filter by category</label>
-        <select
-          id="categoryFilter"
-          [ngModel]="categoryId"
-          (ngModelChange)="onFilter($event)"
-          name="filter"
-        >
-          <option [ngValue]="null">All Categories</option>
-          @for (c of categories(); track c.id) {
-            <option [ngValue]="c.id">{{ c.name }}</option>
-          }
-        </select>
+      <!-- CHANGED: category filter + search + page size -->
+      <div class="filters">
+        <div class="filter-box">
+          <label for="categoryFilter">Filter by category</label>
+          <select id="categoryFilter" [ngModel]="categoryId" (ngModelChange)="onFilter($event)" name="filter">
+            <option [ngValue]="null">All Categories</option>
+            @for (c of categories(); track c.id) {
+              <option [ngValue]="c.id">{{ c.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-box">
+          <label for="searchBox">Search</label>
+          <div class="search-row">
+            <input id="searchBox" name="search" placeholder="Search question text"
+                   [(ngModel)]="search" (keyup.enter)="load(0)">
+            <button type="button" class="page-btn" (click)="load(0)">Search</button>
+            @if (search) {
+              <button type="button" class="page-btn" (click)="clearSearch()">Clear</button>
+            }
+          </div>
+        </div>
+
+        <div class="filter-box">
+          <label for="pageSize">Per page</label>
+          <select id="pageSize" [ngModel]="pageSize()" (ngModelChange)="onSize($event)" name="size">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="50">50</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -80,9 +103,7 @@
               </td>
 
               <td>
-                <span class="category-badge">
-                  {{ q.categoryName }}
-                </span>
+                <span class="category-badge">{{ q.categoryName }}</span>
               </td>
 
               <td>
@@ -94,21 +115,14 @@
 
               <td>
                 <div class="action-buttons">
-                  <a
-                    class="action-btn edit-btn"
-                    [routerLink]="['/admin/questions', q.id, 'edit']"
-                    title="Edit question"
-                  >
+                  <a class="action-btn edit-btn"
+                     [routerLink]="['/admin/questions', q.id, 'edit']" title="Edit question">
                     <span>✏️</span>
                     Edit
                   </a>
 
-                  <button
-                    type="button"
-                    class="action-btn delete-btn"
-                    (click)="remove(q)"
-                    title="Delete question"
-                  >
+                  <button type="button" class="action-btn delete-btn"
+                          (click)="remove(q)" title="Delete question">
                     <span>🗑️</span>
                     Delete
                   </button>
@@ -121,10 +135,8 @@
                 <div class="empty-state">
                   <div class="empty-icon">📋</div>
                   <h3>No questions found</h3>
-                  <p>Try another category or add your first question.</p>
-                  <a class="btn-add" routerLink="/admin/questions/new">
-                    + Add Question
-                  </a>
+                  <p>Try another category or search word, or add your first question.</p>
+                  <a class="btn-add" routerLink="/admin/questions/new">+ Add Question</a>
                 </div>
               </td>
             </tr>
@@ -133,14 +145,26 @@
       </table>
     </div>
 
+    <!-- CHANGED: footer shows the range and has pagination -->
     <div class="table-footer">
       <span>
-        Showing <strong>{{ questions().length }}</strong> question(s)
+        Showing <strong>{{ firstShown() }}</strong> to <strong>{{ lastShown() }}</strong>
+        of <strong>{{ total() }}</strong> question(s)
       </span>
-      <span class="status-indicator">
-        <span class="status-dot"></span>
-        Questions are manageable
-      </span>
+
+      @if (data(); as d) {
+        @if (d.totalPages > 1) {
+          <div class="pagination">
+            <button type="button" class="page-btn" [disabled]="d.page === 0" (click)="load(d.page - 1)">
+              Previous
+            </button>
+            <span>Page {{ d.page + 1 }} of {{ d.totalPages }}</span>
+            <button type="button" class="page-btn" [disabled]="d.page + 1 >= d.totalPages" (click)="load(d.page + 1)">
+              Next
+            </button>
+          </div>
+        }
+      }
     </div>
 
   </div>

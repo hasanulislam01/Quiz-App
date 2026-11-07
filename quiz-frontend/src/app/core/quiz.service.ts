@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { API_URL } from './api';
-import { AttemptDetail, AttemptSummary, Category, ExamSettings, PracticePage, UserProfile } from './models';
+import { AttemptDetail, AttemptSummary, Category, ExamSettings, PracticePage, UserProfile, FeedbackItem } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class QuizService {
@@ -36,4 +36,13 @@ export class QuizService {
     return this.http.put<{ message: string }>(`${API_URL}/profile/password`,
       { currentPassword, newPassword });
   }
+  sendFeedback(rating: number, message: string) {
+    return this.http.post<{ message: string }>(`${API_URL}/feedback`, { rating, message });
+  }
+
+  sendContact(body: { name: string; email: string; subject: string; message: string }) {
+    return this.http.post<{ message: string }>(`${API_URL}/contact`, body);
+  }
+
+  getPublicFeedback() { return this.http.get<FeedbackItem[]>(`${API_URL}/publicFeedback`); }
 }

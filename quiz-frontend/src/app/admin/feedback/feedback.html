@@ -1,0 +1,17 @@
+<h2>User feedback</h2>
+    <p class="muted">{{ items().length }} responses, average rating {{ average() }} out of 5</p>
+    @if (error()) { <p class="error">{{ error() }}</p> }
+    <table>
+      <thead><tr><th>Date</th><th>User</th><th>Rating</th><th>Feedback</th><th></th></tr></thead>
+      <tbody>
+        @for (f of items(); track f.id) {
+          <tr>
+            <td>{{ f.createdAt | date: 'medium' }}</td>
+            <td>{{ f.userName }}<br><span class="muted">{{ f.userEmail }}</span></td>
+            <td style="color:#f59e0b; white-space:nowrap">{{ stars(f.rating) }}</td>
+            <td>{{ f.message }}</td>
+            <td><button class="btn small danger" (click)="remove(f)">Delete</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>

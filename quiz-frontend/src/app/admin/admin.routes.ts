@@ -25,7 +25,13 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () => import('./attempts/attempts').then(m => m.Attempts) },
       // reuses the user's result page, but loads the attempt through the admin endpoint
       { path: 'attempts/:id', data: { admin: true },
-        loadComponent: () => import('../user/result/result').then(m => m.Result) }
+        loadComponent: () => import('../user/result/result').then(m => m.Result) },
+      { path: 'feedback',
+        loadComponent: () => import('./feedback/feedback').then(m => m.Feedback) },
+      { path: 'messages',
+        loadComponent: () => import('./messages/messages').then(m => m.Messages) },
+      { path: 'questions/import',
+        loadComponent: () => import('./question-import/question-import').then(m => m.QuestionImport) },
     ]
   }
 ];

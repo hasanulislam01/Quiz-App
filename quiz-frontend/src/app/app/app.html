@@ -11,6 +11,7 @@
         </a>
 
         <nav class="links">
+          <a class="nav-link" routerLink="/contact" routerLinkActive="active">Contact</a>
           @if (auth.isLoggedIn()) {
             <a class="nav-link"
               routerLink="/practice" 
@@ -25,7 +26,7 @@
               routerLinkActive="active"
             >
               <span class="nav-icon">▦</span>
-              Quizzes
+              Exams
             </a>
 
             <a
@@ -36,6 +37,8 @@
               <span class="nav-icon">▤</span>
               My Results
             </a>
+
+            <a class="nav-link" routerLink="/feedback" routerLinkActive="active">Feedback</a>
 
             @if (auth.isAdmin()) {
               <a
@@ -60,6 +63,7 @@
               Logout
             </button>
           } @else {
+            
             <a class="nav-link" routerLink="/login" routerLinkActive="active">
               Login
             </a>
@@ -68,6 +72,7 @@
               Get Started <span>→</span>
             </a>
           }
+        
         </nav>
       </header>
 

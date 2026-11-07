@@ -9,9 +9,9 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./auth/login/login').then(m => m.Login)},
   { path: 'register', loadComponent: () => import('./auth/register/register').then(m => m.Register) },
   { path: 'home', canActivate: [authGuard],
-    loadComponent: () => import('./user/home').then(m => m.HomeComponent) },
+    loadComponent: () => import('./user/home/home').then(m => m.Home) },
   { path: 'quiz/:id', canActivate: [authGuard],
-    loadComponent: () => import('./user/quiz').then(m => m.QuizComponent) },
+    loadComponent: () => import('./user/quiz/quiz').then(m => m.Quiz) },
   { path: 'result/:id', canActivate: [authGuard],
     loadComponent: () => import('./user/result/result').then(m => m.Result) },
   { path: 'my-attempts', canActivate: [authGuard],
@@ -22,5 +22,10 @@ export const routes: Routes = [
     loadComponent: () => import('./user/practice/practice').then(m => m.Practice) },
   { path: 'profile', canActivate: [authGuard],
     loadComponent: () => import('./user/profile/profile').then(m => m.Profile) },
+  { path: 'contact',
+    loadComponent: () => import('./pages/contact/contact').then(m => m.Contact) },
+  { path: 'feedback', canActivate: [authGuard],
+    loadComponent: () => import('./user/feedback/feedback').then(m => m.Feedback) },
+
   { path: '**', redirectTo: 'home' }
 ];

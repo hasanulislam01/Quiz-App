@@ -1,0 +1,91 @@
+
+<div class="feedback-page">
+  <div class="feedback-card">
+
+    <div class="feedback-header">
+      <div class="feedback-icon">
+        <span>✦</span>
+      </div>
+
+      <h2>Share your feedback</h2>
+      <p>Your thoughts help us make Job Preparation Helper better.</p>
+    </div>
+
+    <form (ngSubmit)="submit()">
+
+      <div class="rating-section">
+        <label>How would you rate your experience?</label>
+
+        <div class="stars">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <button
+              type="button"
+              class="star"
+              [class.on]="n <= rating()"
+              [attr.aria-label]="'Rate ' + n + ' out of 5 stars'"
+              [attr.aria-pressed]="rating() === n"
+              (click)="rating.set(n)">
+              &#9733;
+            </button>
+          }
+        </div>
+
+        <p class="rating-hint">
+          @switch (rating()) {
+            @case (1) { We're sorry! How can we improve? }
+            @case (2) { We'll work harder to improve. }
+            @case (3) { Thanks! We appreciate your feedback. }
+            @case (4) { Great! We're glad you like it. }
+            @case (5) { Awesome! We're happy you love it. }
+            @default { Select a star to rate your experience. }
+          }
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label for="feedback-message">Tell us more</label>
+        <textarea
+          id="feedback-message"
+          rows="5"
+          name="message"
+          [(ngModel)]="message"
+          maxlength="2000"
+          placeholder="Share your experience, suggestions, or ideas..."
+          required>
+        </textarea>
+        <div class="textarea-footer">
+          <span>We value your honest opinion.</span>
+          <span>{{ message.length || 0 }}/2000</span>
+        </div>
+      </div>
+
+      @if (done()) {
+        <p class="success-message">
+          ✓ Thank you! Your feedback has been sent successfully.
+        </p>
+      }
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <button
+        class="feedback-submit"
+        type="submit"
+        [disabled]="saving() || rating() === 0">
+
+        {{ saving() ? 'Submitting...' : 'Submit feedback' }}
+
+        @if (!saving()) {
+          <span>→</span>
+        }
+      </button>
+
+    </form>
+
+    <div class="feedback-footer">
+      <span>♥</span> Your feedback makes a difference.
+    </div>
+
+  </div>
+</div>
