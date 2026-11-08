@@ -1,0 +1,13 @@
+<div class="card narrow">
+      <h2>Email verification</h2>
+      @if (loading()) { <p class="muted">Verifying your email...</p> }
+      @if (message()) {
+        <p style="color:var(--ok)">{{ message() }}</p>
+        <a class="btn" routerLink="/login">Go to login</a>
+      }
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+        <p class="muted">The link may have expired. Try to log in and choose "Resend verification email".</p>
+        <a class="btn secondary" routerLink="/login">Go to login</a>
+      }
+    </div>

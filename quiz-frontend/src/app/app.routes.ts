@@ -26,6 +26,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/contact/contact').then(m => m.Contact) },
   { path: 'feedback', canActivate: [authGuard],
     loadComponent: () => import('./user/feedback/feedback').then(m => m.Feedback) },
+  { path: 'verify-email',
+    loadComponent: () => import('./auth/verify-email/verify-email').then(m => m.VerifyEmail) },
+  { path: 'forgot-password',
+    loadComponent: () => import('./auth/forgot-password/forgot-password').then(m => m.ForgotPassword) },
+  { path: 'reset-password',
+    loadComponent: () => import('./auth/reset-password/reset-password').then(m => m.ResetPassword) },
 
   { path: '**', redirectTo: 'home' }
 ];

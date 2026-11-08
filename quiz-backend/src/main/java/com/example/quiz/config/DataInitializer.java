@@ -26,6 +26,7 @@ public class DataInitializer implements CommandLineRunner {
             admin.setEmail("admin@quiz.com");
             admin.setPassword(encoder.encode("Admin@123"));
             admin.setRole(Role.ADMIN);
+            admin.setEmailVerified(true);
             userRepo.save(admin);
         }
         if (settingsRepo.count() == 0) {

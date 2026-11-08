@@ -26,14 +26,29 @@ export class AuthService {
   }
 
   register(name: string, email: string, password: string) {
-    return this.http.post<AuthUser>(`${API_URL}/auth/register`, { name, email, password })
-      .pipe(tap(u => this.save(u)));
+    return this.http.post<{ message: string }>(`${API_URL}/auth/register`, { name, email, password });
   }
 
   logout() {
     localStorage.removeItem(KEY);
     this.user.set(null);
     this.router.navigate(['/login']);
+  }
+
+  verifyEmail(token: string) {
+    return this.http.post<{ message: string }>(`${API_URL}/auth/verify-email`, { token });
+  }
+
+  resendVerification(email: string) {
+    return this.http.post<{ message: string }>(`${API_URL}/auth/resend-verification`, { email });
+  }
+
+  forgotPassword(email: string) {
+    return this.http.post<{ message: string }>(`${API_URL}/auth/forgot-password`, { email });
+  }
+
+  resetPassword(token: string, newPassword: string) {
+    return this.http.post<{ message: string }>(`${API_URL}/auth/reset-password`, { token, newPassword });
   }
 
   private save(u: AuthUser) {
