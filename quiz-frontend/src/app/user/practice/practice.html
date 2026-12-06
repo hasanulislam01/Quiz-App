@@ -39,6 +39,17 @@
         </select>
       </div>
 
+      <div class="field-group">
+        <label>Sub Category</label>
+        <select style="flex:1" [ngModel]="subCategoryId" (ngModelChange)="onSub($event)" name="sub"
+          [disabled]="subCategories().length === 0">
+          <option [ngValue]="null">All sub categories</option>
+          @for (s of subCategories(); track s.id) {
+            <option [ngValue]="s.id">{{ s.name }} ({{ s.questionCount }})</option>
+          }
+        </select>
+      </div>
+
       <div class="field-group search-field">
         <label>Search Questions</label>
         <input

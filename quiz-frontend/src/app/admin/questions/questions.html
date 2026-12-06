@@ -50,6 +50,16 @@
             }
           </select>
         </div>
+        <div class="filter-box">
+          <label for="subFilter">Sub category</label>
+          <select id="subFilter" [ngModel]="subCategoryId" (ngModelChange)="onSubFilter($event)"
+                  name="subFilter" [disabled]="subCategories().length === 0">
+            <option [ngValue]="null">All sub categories</option>
+            @for (s of subCategories(); track s.id) {
+              <option [ngValue]="s.id">{{ s.name }}</option>
+            }
+          </select>
+        </div>
 
         <div class="filter-box">
           <label for="searchBox">Search</label>
@@ -103,7 +113,8 @@
               </td>
 
               <td>
-                <span class="category-badge">{{ q.categoryName }}</span>
+                <!-- <span class="category-badge">{{ q.categoryName }}</span> -->
+                 <span class="category-badge">{{ q.categoryName }} › {{ q.subCategoryName }}</span>
               </td>
 
               <td>

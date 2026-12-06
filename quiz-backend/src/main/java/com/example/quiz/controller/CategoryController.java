@@ -17,6 +17,7 @@ import java.util.*;
 public class CategoryController {
     private final CategoryRepository categoryRepo;
     private final QuestionRepository questionRepo;
+    private final SubCategoryRepository subCategoryRepo;
 
     @GetMapping({"/api/categories", "/api/admin/categories"})
     public List<CategoryResponse> list() {
@@ -51,9 +52,13 @@ public class CategoryController {
     @DeleteMapping("/api/admin/categories/{id}")
     public void delete(@PathVariable Long id) {
         Category c = find(id);
-        if (questionRepo.countByCategoryId(id) > 0) {
+//        if (questionRepo.countByCategoryId(id) > 0) {
+//            throw new ApiException(HttpStatus.CONFLICT,
+//                    "This category still has questions. Delete or move them first.");
+//        }
+        if (subCategoryRepo.countByCategoryId(id) > 0) {
             throw new ApiException(HttpStatus.CONFLICT,
-                    "This category still has questions. Delete or move them first.");
+                    "This category still has sub categories. Delete or move them first.");
         }
         categoryRepo.delete(c);
     }
@@ -63,8 +68,12 @@ public class CategoryController {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Category not found"));
     }
 
+//    private CategoryResponse toResponse(Category c) {
+//        return new CategoryResponse(c.getId(), c.getName(), c.getDescription(),
+//                questionRepo.countByCategoryId(c.getId()));
+//    }
     private CategoryResponse toResponse(Category c) {
         return new CategoryResponse(c.getId(), c.getName(), c.getDescription(),
-                questionRepo.countByCategoryId(c.getId()));
+                questionRepo.countBySubCategoryCategoryId(c.getId()));
     }
 }

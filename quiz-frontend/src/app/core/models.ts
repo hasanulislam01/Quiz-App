@@ -21,18 +21,19 @@ export interface AttemptDetail {
   remainingSeconds: number;
   questions: ExamQuestion[] | null;
   review: ReviewItem[] | null;
+  subCategoryName: string | null
 }
 
 export interface AttemptSummary {
   id: number; categoryName: string; userName: string;
-  status: AttemptStatus; score: number; total: number; startedAt: string;
+  status: AttemptStatus; score: number; total: number; startedAt: string; subCategoryName: string | null;
 }
 
 // admin
 export interface OptionDto { id?: number | null; text: string; correct: boolean; }
-export interface QuestionDto {
-  id?: number; text: string; categoryId: number; categoryName?: string; options: OptionDto[];
-}
+// export interface QuestionDto {
+//   id?: number; text: string; categoryId: number; categoryName?: string; options: OptionDto[];
+// }
 export interface AdminUser { id: number; name: string; email: string; role: Role; }
 export interface CategoryStat { id: number; name: string; questionCount: number; enoughQuestions: boolean; }
 export interface Dashboard {
@@ -62,5 +63,16 @@ export interface FeedbackPublicResponse {
 
 export interface ImportError { row: number; message: string; }
 export interface ImportResult {
-  total: number; imported: number; duplicates: number; errors: ImportError[]; dryRun: boolean;
+  total: number; imported: number; duplicates: number; errors: ImportError[]; dryRun: boolean; newSubCategories: number;
+}
+
+export interface SubCategory {
+  id: number; name: string; description: string;
+  categoryId: number; categoryName: string; questionCount: number;
+}
+
+export interface QuestionDto {
+  id?: number; text: string; subCategoryId: number;
+  categoryId?: number; categoryName?: string; subCategoryName?: string;
+  options: OptionDto[];
 }

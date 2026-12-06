@@ -54,6 +54,29 @@
         </small>
       </div>
 
+      <!-- Sub category -->
+      <div class="form-section">
+        <label class="field-label" for="subCategoryId">
+          <span class="field-icon">🗂️</span>Sub category <span class="required">*</span>
+        </label>
+
+        <select id="subCategoryId" formControlName="subCategoryId">
+          <option [ngValue]="null" disabled>
+            {{ form.value.categoryId ? 'Select a sub category' : 'Choose a category first' }}
+          </option>
+          @for (s of subCategories(); track s.id) {
+            <option [ngValue]="s.id">{{ s.name }}</option>
+          }
+        </select>
+
+        <small class="field-hint">
+          Choose the sub category where this question belongs.
+        </small>
+
+      </div>
+
+      
+
       <!-- Question Text -->
       <div class="form-section">
         <label class="field-label" for="questionText">

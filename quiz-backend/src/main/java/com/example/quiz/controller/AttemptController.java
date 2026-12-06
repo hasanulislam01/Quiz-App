@@ -20,7 +20,8 @@ public class AttemptController {
     // ----- user -----
     @PostMapping("/api/attempts/start")
     public AttemptDetail start(@Valid @RequestBody StartRequest r, Authentication auth) {
-        return service.start(auth.getName(), r.categoryId());
+//        return service.start(auth.getName(), r.categoryId());
+        return service.start(auth.getName(), r.categoryId(), r.subCategoryId());
     }
 
     @GetMapping("/api/attempts/my")

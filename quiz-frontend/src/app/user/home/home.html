@@ -155,6 +155,16 @@
                   <span>▤ {{ c.questionCount }} questions available</span>
                 </div>
 
+                @if (subsOf(c.id).length > 0) {
+                  <label>Sub category</label>
+                  <select [ngModel]="selected[c.id] ?? null" (ngModelChange)="selected[c.id] = $event" [name]="'sub' + c.id">
+                    <option [ngValue]="null">All sub categories (mixed)</option>
+                    @for (s of subsOf(c.id); track s.id) {
+                      <option [ngValue]="s.id">{{ s.name }} ({{ s.questionCount }})</option>
+                    }
+                  </select>
+                }
+
                 <button
                   class="start-button"
                   (click)="start(c)"

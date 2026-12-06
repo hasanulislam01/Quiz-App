@@ -24,7 +24,7 @@ public class AdminController {
     public DashboardResponse dashboard() {
         int needed = settingsService.get().getQuestionCount();
         List<CategoryStat> stats = categoryRepo.findAll().stream().map(c -> {
-            long count = questionRepo.countByCategoryId(c.getId());
+            long count = questionRepo.countBySubCategoryCategoryId(c.getId());
             return new CategoryStat(c.getId(), c.getName(), count, count >= needed);
         }).toList();
         return new DashboardResponse(userRepo.count(), categoryRepo.count(), questionRepo.count(),

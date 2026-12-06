@@ -23,30 +23,72 @@ public class AttemptService {
     private final CategoryRepository categoryRepo;
     private final QuestionRepository questionRepo;
     private final ExamSettingsService settingsService;
+    private final SubCategoryRepository subCategoryRepo;
+
+    // 1. Start an exam: pick random questions and fix the expiry time on the server
+//    @Transactional
+//    public AttemptDetail start(String email, Long categoryId) {
+//        User user = userRepo.findByEmail(email)
+//                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "User not found"));
+//        Category category = categoryRepo.findById(categoryId)
+//                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Category not found"));
+//        ExamSettings s = settingsService.get();
+//
+//        if (questionRepo.countByCategoryId(categoryId) < s.getQuestionCount()) {
+//            throw new ApiException(HttpStatus.CONFLICT,
+//                    "This category doesn't have enough questions yet");
+//        }
+//
+//        Instant now = Instant.now();
+//        Attempt a = new Attempt();
+//        a.setUser(user);
+//        a.setCategory(category);
+//        a.setStartedAt(now);
+//        a.setExpiresAt(now.plus(Duration.ofMinutes(s.getDurationMinutes())));
+//        a.setStatus(AttemptStatus.IN_PROGRESS);
+//        a.setTotal(s.getQuestionCount());
+//        a.getQuestions().addAll(questionRepo.findRandomByCategory(categoryId, s.getQuestionCount()));
+//        attemptRepo.save(a);
+//        return toDetail(a);
+//    }
 
     // 1. Start an exam: pick random questions and fix the expiry time on the server
     @Transactional
-    public AttemptDetail start(String email, Long categoryId) {
+    public AttemptDetail start(String email, Long categoryId, Long subCategoryId) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "User not found"));
         Category category = categoryRepo.findById(categoryId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Category not found"));
         ExamSettings s = settingsService.get();
 
-        if (questionRepo.countByCategoryId(categoryId) < s.getQuestionCount()) {
-            throw new ApiException(HttpStatus.CONFLICT,
-                    "This category doesn't have enough questions yet");
+        SubCategory sub = null;
+        long available;
+        if (subCategoryId != null) {
+            sub = subCategoryRepo.findById(subCategoryId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Sub category not found"));
+            if (!sub.getCategory().getId().equals(categoryId)) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "The sub category does not belong to this category");
+            }
+            available = questionRepo.countBySubCategoryId(subCategoryId);
+        } else {
+            available = questionRepo.countBySubCategoryCategoryId(categoryId);
+        }
+        if (available < s.getQuestionCount()) {
+            throw new ApiException(HttpStatus.CONFLICT, "This quiz doesn't have enough questions yet");
         }
 
         Instant now = Instant.now();
         Attempt a = new Attempt();
         a.setUser(user);
         a.setCategory(category);
+        a.setSubCategory(sub);
         a.setStartedAt(now);
         a.setExpiresAt(now.plus(Duration.ofMinutes(s.getDurationMinutes())));
         a.setStatus(AttemptStatus.IN_PROGRESS);
         a.setTotal(s.getQuestionCount());
-        a.getQuestions().addAll(questionRepo.findRandomByCategory(categoryId, s.getQuestionCount()));
+        a.getQuestions().addAll(sub != null
+                ? questionRepo.findRandomBySubCategory(subCategoryId, s.getQuestionCount())
+                : questionRepo.findRandomByCategory(categoryId, s.getQuestionCount()));
         attemptRepo.save(a);
         return toDetail(a);
     }
@@ -139,8 +181,11 @@ public class AttemptService {
     }
 
     private AttemptSummary toSummary(Attempt a) {
-        return new AttemptSummary(a.getId(), a.getCategory().getName(), a.getUser().getName(),
-                a.getStatus(), a.getScore(), a.getTotal(), a.getStartedAt());
+//        return new AttemptSummary(a.getId(), a.getCategory().getName(), a.getUser().getName(),
+//                a.getStatus(), a.getScore(), a.getTotal(), a.getStartedAt());
+        return new AttemptSummary(a.getId(), a.getCategory().getName(),
+                a.getSubCategory() == null ? null : a.getSubCategory().getName(),
+                a.getUser().getName(), a.getStatus(), a.getScore(), a.getTotal(), a.getStartedAt());
     }
 
     private AttemptDetail toDetail(Attempt a) {
@@ -182,7 +227,11 @@ public class AttemptService {
                         ans != null && ans.isCorrect()));
             }
         }
+//        return new AttemptDetail(a.getId(), a.getCategory().getId(), a.getCategory().getName(),
+//                a.getUser().getName(), a.getStatus(), a.getScore(), a.getTotal(), a.getStartedAt(),
+//                remaining, views, review);
         return new AttemptDetail(a.getId(), a.getCategory().getId(), a.getCategory().getName(),
+                a.getSubCategory() == null ? null : a.getSubCategory().getName(),
                 a.getUser().getName(), a.getStatus(), a.getScore(), a.getTotal(), a.getStartedAt(),
                 remaining, views, review);
     }

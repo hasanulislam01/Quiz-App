@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AdminService } from '../../core/admin.service';
-import { Category, PracticePage, QuestionDto } from '../../core/models';
+import { Category, PracticePage, QuestionDto, SubCategory } from '../../core/models';
 
 @Component({
   selector: 'app-questions',
@@ -19,6 +19,8 @@ export class Questions {
   categoryId: number | null = null;
   search = '';
   pageSize = signal(20);
+  subCategories = signal<SubCategory[]>([]);
+  subCategoryId: number | null = null;
 
   // used by your table
   questions = computed(() => this.data()?.items ?? []);
@@ -37,8 +39,20 @@ export class Questions {
     this.load(0);
   }
 
+  // onFilter(id: number | null) {
+  //   this.categoryId = id;
+  //   this.load(0);
+  // }
   onFilter(id: number | null) {
     this.categoryId = id;
+    this.subCategoryId = null;
+    this.subCategories.set([]);
+    if (id) this.api.subCategories(id).subscribe(s => this.subCategories.set(s));
+    this.load(0);
+  }
+
+  onSubFilter(id: number | null) {
+    this.subCategoryId = id;
     this.load(0);
   }
 
@@ -54,7 +68,7 @@ export class Questions {
 
   load(page: number) {
     this.error.set('');
-    this.api.questions(this.categoryId, this.search, page, this.pageSize()).subscribe({
+    this.api.questions(this.categoryId, this.subCategoryId, this.search, page, this.pageSize()).subscribe({
       next: d => {
         // the last item of the last page was deleted: go back one page
         if (d.items.length === 0 && d.page > 0 && d.totalPages > 0) {

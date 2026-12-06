@@ -42,9 +42,13 @@ export class QuestionImport {
   }
 
   downloadTemplate() {
-    const csv = '\uFEFFcategory,question,option A,option B,option C,option D,correct\n'
-      + 'General Knowledge,What is the capital of Japan?,Tokyo,Kyoto,Osaka,Seoul,A\n'
-      + 'Sports,How many rings are in the Olympic logo?,4,5,6,7,B\n';
+    // const csv = '\uFEFFcategory,question,option A,option B,option C,option D,correct\n'
+    //   + 'General Knowledge,What is the capital of Japan?,Tokyo,Kyoto,Osaka,Seoul,A\n'
+    //   + 'Sports,How many rings are in the Olympic logo?,4,5,6,7,B\n';
+
+    const csv = '\uFEFFcategory,sub category,question,option A,option B,option C,option D,correct\n'
+      + 'Sports,Cricket,Which country won the 2011 Cricket World Cup?,India,Sri Lanka,Australia,Pakistan,A\n'
+      + 'Sports,Olympics,How many rings are in the Olympic logo?,4,5,6,7,B\n';
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;

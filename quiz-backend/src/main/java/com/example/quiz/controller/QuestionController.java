@@ -42,12 +42,21 @@ public class QuestionController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) { service.delete(id); }
 
+//    @GetMapping
+//    public PracticePage list(@RequestParam(required = false) Long categoryId,
+//                             @RequestParam(required = false) String q,
+//                             @RequestParam(defaultValue = "0") int page,
+//                             @RequestParam(defaultValue = "20") int size) {
+//        return service.adminPage(categoryId, q, page, size);
+//    }
+
     @GetMapping
     public PracticePage list(@RequestParam(required = false) Long categoryId,
+                             @RequestParam(required = false) Long subCategoryId,
                              @RequestParam(required = false) String q,
                              @RequestParam(defaultValue = "0") int page,
                              @RequestParam(defaultValue = "20") int size) {
-        return service.adminPage(categoryId, q, page, size);
+        return service.adminPage(categoryId, subCategoryId, q, page, size);
     }
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

@@ -16,6 +16,7 @@ public class DataInitializer implements CommandLineRunner {
     private final QuestionRepository questionRepo;
     private final ExamSettingsRepository settingsRepo;
     private final PasswordEncoder encoder;
+    private final SubCategoryRepository subCategoryRepo;
 
     @Override
     @Transactional
@@ -65,14 +66,41 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     // each row: question, correct answer, then three wrong answers
+//    private void seed(String name, String description, String[][] rows) {
+//        Category c = new Category();
+//        c.setName(name);
+//        c.setDescription(description);
+//        categoryRepo.save(c);
+//        for (String[] row : rows) {
+//            Question q = new Question();
+//            q.setCategory(c);
+//            q.setText(row[0]);
+//            for (int i = 1; i < row.length; i++) {
+//                QuizOption o = new QuizOption();
+//                o.setText(row[i]);
+//                o.setCorrect(i == 1);
+//                q.addOption(o);
+//            }
+//            questionRepo.save(q);
+//        }
+//    }
+
+//    each row: question, correct answer, then three wrong answers
     private void seed(String name, String description, String[][] rows) {
         Category c = new Category();
         c.setName(name);
         c.setDescription(description);
         categoryRepo.save(c);
+
+        SubCategory sub = new SubCategory();
+        sub.setCategory(c);
+        sub.setName("General");
+        sub.setDescription("General questions");
+        subCategoryRepo.save(sub);
+
         for (String[] row : rows) {
             Question q = new Question();
-            q.setCategory(c);
+            q.setSubCategory(sub);
             q.setText(row[0]);
             for (int i = 1; i < row.length; i++) {
                 QuizOption o = new QuizOption();

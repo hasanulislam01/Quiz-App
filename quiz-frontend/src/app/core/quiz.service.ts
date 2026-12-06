@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { API_URL } from './api';
-import { AttemptDetail, AttemptSummary, Category, ExamSettings, PracticePage, UserProfile, FeedbackItem } from './models';
+import { AttemptDetail, AttemptSummary, Category, ExamSettings, PracticePage, UserProfile, FeedbackItem, SubCategory } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class QuizService {
@@ -10,9 +10,9 @@ export class QuizService {
   categories() { return this.http.get<Category[]>(`${API_URL}/categories`); }
   settings() { return this.http.get<ExamSettings>(`${API_URL}/settings`); }
 
-  start(categoryId: number) {
-    return this.http.post<AttemptDetail>(`${API_URL}/attempts/start`, { categoryId });
-  }
+  // start(categoryId: number) {
+  //   return this.http.post<AttemptDetail>(`${API_URL}/attempts/start`, { categoryId });
+  // }
 
   getAttempt(id: number, admin = false) {
     return this.http.get<AttemptDetail>(`${API_URL}/${admin ? 'admin/' : ''}attempts/${id}`);
@@ -24,11 +24,11 @@ export class QuizService {
 
   myAttempts() { return this.http.get<AttemptSummary[]>(`${API_URL}/attempts/my`); }
 
-  practice(categoryId: number, q: string, page: number, size: number) {
-    const params = new HttpParams()
-      .set('categoryId', categoryId).set('q', q).set('page', page).set('size', size);
-    return this.http.get<PracticePage>(`${API_URL}/practice/questions`, { params });
-  }
+  // practice(categoryId: number, q: string, page: number, size: number) {
+  //   const params = new HttpParams()
+  //     .set('categoryId', categoryId).set('q', q).set('page', page).set('size', size);
+  //   return this.http.get<PracticePage>(`${API_URL}/practice/questions`, { params });
+  // }
 
   profile() { return this.http.get<UserProfile>(`${API_URL}/profile`); }
 
@@ -45,4 +45,20 @@ export class QuizService {
   }
 
   getPublicFeedback() { return this.http.get<FeedbackItem[]>(`${API_URL}/publicFeedback`); }
+
+  subCategories(categoryId?: number | null) {
+  let params = new HttpParams();
+  if (categoryId) params = params.set('categoryId', categoryId);
+  return this.http.get<SubCategory[]>(`${API_URL}/sub-categories`, { params });
+}
+
+start(categoryId: number, subCategoryId: number | null) {
+  return this.http.post<AttemptDetail>(`${API_URL}/attempts/start`, { categoryId, subCategoryId });
+}
+
+practice(categoryId: number, subCategoryId: number | null, q: string, page: number, size: number) {
+  let params = new HttpParams().set('categoryId', categoryId).set('q', q).set('page', page).set('size', size);
+  if (subCategoryId) params = params.set('subCategoryId', subCategoryId);
+  return this.http.get<PracticePage>(`${API_URL}/practice/questions`, { params });
+}
 }

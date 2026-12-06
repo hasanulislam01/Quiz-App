@@ -2,7 +2,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { QuizService } from '../../core/quiz.service';
-import { Category, PracticePage } from '../../core/models';
+import { Category, PracticePage, SubCategory } from '../../core/models';
 
 interface PracticeProgress {
   categoryId: number | null;
@@ -20,6 +20,8 @@ interface PracticeProgress {
 })
 export class Practice {
   private api = inject(QuizService);
+  subCategories = signal<SubCategory[]>([]);
+  subCategoryId: number | null = null;
 
   private readonly storageKey = 'job-preparation-progress';
 
@@ -89,14 +91,27 @@ export class Practice {
   }
 
   // Category selection
-  onCategory(id: number | null) {
-    if (this.categoryId !== id) {
-      this.revealed.set(new Set());
-      this.showAll.set(false);
-    }
+  // onCategory(id: number | null) {
+  //   if (this.categoryId !== id) {
+  //     this.revealed.set(new Set());
+  //     this.showAll.set(false);
+  //   }
 
+  //   this.categoryId = id;
+  //   this.currentPage = 0;
+  //   this.load(0);
+  // }
+
+  onCategory(id: number | null) {
     this.categoryId = id;
-    this.currentPage = 0;
+    this.subCategoryId = null;
+    this.subCategories.set([]);
+    if (id) this.api.subCategories(id).subscribe(s => this.subCategories.set(s));
+    this.load(0);
+  }
+
+  onSub(id: number | null) {
+    this.subCategoryId = id;
     this.load(0);
   }
 
@@ -106,12 +121,7 @@ export class Practice {
 
     this.error.set('');
 
-    this.api.practice(
-      this.categoryId,
-      this.search,
-      page,
-      this.pageSize
-    ).subscribe({
+    this.api.practice(this.categoryId, this.subCategoryId, this.search, page, this.pageSize).subscribe({
       next: d => {
         this.data.set(d);
         this.currentPage = d.page;

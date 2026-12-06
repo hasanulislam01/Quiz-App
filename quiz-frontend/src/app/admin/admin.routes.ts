@@ -32,6 +32,8 @@ export const ADMIN_ROUTES: Routes = [
         loadComponent: () => import('./messages/messages').then(m => m.Messages) },
       { path: 'questions/import',
         loadComponent: () => import('./question-import/question-import').then(m => m.QuestionImport) },
+      { path: 'sub-categories',
+        loadComponent: () => import('./sub-categories/sub-categories').then(m => m.SubCategories) },
     ]
   }
 ];

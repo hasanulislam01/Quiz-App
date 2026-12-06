@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { API_URL } from './api';
 import {
-  AdminUser, AttemptSummary, Category, Dashboard, ExamSettings, QuestionDto, FeedbackItem, ContactItem, PracticePage, ImportResult
+  AdminUser, AttemptSummary, Category, Dashboard, ExamSettings, QuestionDto, FeedbackItem, ContactItem, PracticePage, ImportResult, SubCategory
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -52,16 +52,38 @@ export class AdminService {
   markContactRead(id: number) { return this.http.put<ContactItem>(`${this.base}/contact/${id}/read`, {}); }
   deleteContact(id: number) { return this.http.delete<void>(`${this.base}/contact/${id}`); }
 
-  questions(categoryId: number | null, q: string, page: number, size: number) {
-  let params = new HttpParams().set('q', q).set('page', page).set('size', size);
-  if (categoryId) params = params.set('categoryId', categoryId);
-  return this.http.get<PracticePage>(`${this.base}/questions`, { params });
-}
+//   questions(categoryId: number | null, q: string, page: number, size: number) {
+//   let params = new HttpParams().set('q', q).set('page', page).set('size', size);
+//   if (categoryId) params = params.set('categoryId', categoryId);
+//   return this.http.get<PracticePage>(`${this.base}/questions`, { params });
+// }
 
 importQuestions(file: File, dryRun: boolean) {
   const form = new FormData();
   form.append('file', file);
   return this.http.post<ImportResult>(`${this.base}/questions/import`, form,
     { params: new HttpParams().set('dryRun', dryRun) });
+}
+
+questions(categoryId: number | null, subCategoryId: number | null, q: string, page: number, size: number) {
+  let params = new HttpParams().set('q', q).set('page', page).set('size', size);
+  if (categoryId) params = params.set('categoryId', categoryId);
+  if (subCategoryId) params = params.set('subCategoryId', subCategoryId);
+  return this.http.get<PracticePage>(`${this.base}/questions`, { params });
+}
+
+subCategories(categoryId?: number | null) {
+  let params = new HttpParams();
+  if (categoryId) params = params.set('categoryId', categoryId);
+  return this.http.get<SubCategory[]>(`${this.base}/sub-categories`, { params });
+}
+createSubCategory(body: { name: string; description: string; categoryId: number }) {
+  return this.http.post<SubCategory>(`${this.base}/sub-categories`, body);
+}
+updateSubCategory(id: number, body: { name: string; description: string; categoryId: number }) {
+  return this.http.put<SubCategory>(`${this.base}/sub-categories/${id}`, body);
+}
+deleteSubCategory(id: number) {
+  return this.http.delete<void>(`${this.base}/sub-categories/${id}`);
 }
 }

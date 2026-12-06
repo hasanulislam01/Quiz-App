@@ -1,0 +1,50 @@
+<h2>Sub categories</h2>
+
+    <div class="card">
+      <h3 style="margin-top:0">{{ editingId() === null ? 'Add sub category' : 'Edit sub category' }}</h3>
+      <form (ngSubmit)="save()">
+        <label>Category</label>
+        <select name="category" [(ngModel)]="categoryId" required>
+          <option [ngValue]="null" disabled>Select a category</option>
+          @for (c of categories(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+        </select>
+        <label>Sub category name</label>
+        <input name="name" [(ngModel)]="name" required maxlength="255">
+        <label>Description (optional)</label>
+        <input name="description" [(ngModel)]="description">
+        @if (error()) { <p class="error">{{ error() }}</p> }
+        <div class="row">
+          <button class="btn" type="submit">Save</button>
+          @if (editingId() !== null) {
+            <button class="btn secondary" type="button" (click)="reset()">Cancel</button>
+          }
+        </div>
+      </form>
+    </div>
+
+    <div class="row" style="margin-top:0">
+      <label style="margin:0">Show</label>
+      <select style="width:auto" [ngModel]="filterCategoryId" (ngModelChange)="onFilter($event)" name="filter">
+        <option [ngValue]="null">All categories</option>
+        @for (c of categories(); track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+      </select>
+    </div>
+
+    <table style="margin-top:16px">
+      <thead><tr><th>Category</th><th>Sub category</th><th>Questions</th><th></th></tr></thead>
+      <tbody>
+        @for (s of items(); track s.id) {
+          <tr>
+            <td>{{ s.categoryName }}</td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.questionCount }}</td>
+            <td>
+              <button class="btn small secondary" (click)="edit(s)">Edit</button>
+              <button class="btn small danger" (click)="remove(s)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="muted">No sub categories yet.</td></tr>
+        }
+      </tbody>
+    </table>
